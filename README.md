@@ -12,7 +12,7 @@ The chat is **turn-based**: the client sends first, then the server replies, and
 - TCP communication using Winsock (`winsock2.h`)
 - Server and client run as separate programs
 - Console-based, text chat
-- Type `Bye` to end the chat (works from either side)
+- Type `Bye` (case-sensitive) to end the chat (works from either side)
 
 ## Requirements
 
@@ -117,6 +117,31 @@ Also make sure port `5000` is allowed through the firewall on the server compute
 
 ## Notes
 
-- Start the **server before the client**.
-- Only one client can connect at a time.
-- Messages are sent one at a time, so each side must wait for the other to reply.
+- Start the **server before the client**. If the client is started first, it still prints `Connected to server!` but the connection will not actually work.
+- The exit word must be typed exactly as `Bye` (capital B, lowercase `ye`).
+
+## Limitations
+
+- **Turn-based chat:** the client must send first, and each side has to wait for the other to reply before typing again.
+- **Case-sensitive exit word:** `bye` or `BYE` will not end the chat; only `Bye` works.
+- **Minimal error handling:** the return values of `socket()`, `bind()`, `listen()`, `accept()` and `connect()` are not checked, so problems such as the port already being in use or the server not running are not reported.
+- **Single client only:** the server accepts one client and exits when that chat ends.
+- **Windows only:** it uses Winsock, so it does not compile on Linux or macOS without changes.
+- **Console only:** there is no graphical interface.
+- **Fixed settings:** the port (`5000`) and the server IP (`127.0.0.1`) are hard-coded in the source.
+- **Message size limit:** each message is limited to 255 characters.
+- **No security:** messages are sent as plain text with no encryption or authentication.
+- **No chat history:** messages are not saved anywhere.
+
+## Future Improvements
+
+- Allow both sides to send messages at any time using threads or `select()`.
+- Support multiple clients at once (group chat) using multithreading.
+- Take the server IP and port as command-line arguments instead of hard-coding them.
+- Add usernames so messages show who sent them.
+- Save chat history to a log file.
+- Add file transfer between client and server.
+- Encrypt messages (for example with TLS/SSL).
+- Make the code cross-platform using POSIX sockets, so it also runs on Linux and macOS.
+- Build a graphical interface for a better user experience.
+- Add better error handling and automatic reconnection.
